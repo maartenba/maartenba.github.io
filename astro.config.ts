@@ -13,6 +13,7 @@ import { transformerCodeFigure } from "./src/utils/transformers/codeFigure";
 import plexLight from "./src/utils/shiki/plex-light";
 import plexDark from "./src/utils/shiki/plex-dark";
 import rehypeImgAttrs from "./src/utils/rehype-img-attrs";
+import remarkMermaid from "./src/utils/remark-mermaid";
 import remarkReadingTime from "./src/utils/remark-reading-time";
 import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
@@ -95,6 +96,7 @@ export default defineConfig({
     },
     processor: unified({
       remarkPlugins: [
+        remarkMermaid,
         remarkReadingTime,
         remarkToc,
         [remarkCollapse, { test: "Table of contents" }],

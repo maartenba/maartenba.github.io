@@ -25,6 +25,7 @@
     "dayjs": "^1.11.23",
     "lodash.kebabcase": "^4.1.1",
     "mdast-util-to-string": "^4.0.0",
+    "mermaid": "^12.4.0",
     "remark-collapse": "^0.1.2",
     "remark-toc": "^9.0.0",
     "satori": "^0.26.0",
