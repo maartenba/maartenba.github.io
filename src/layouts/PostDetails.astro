@@ -1,4 +1,5 @@
 ---
+import MermaidDiagrams from "@/components/MermaidDiagrams.astro";
 import { render, type CollectionEntry } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
@@ -318,6 +319,7 @@ const breadcrumbData = {
         }
       })();
     </script>
+    <MermaidDiagrams />
   </main>
   <Footer />
 </Layout>
