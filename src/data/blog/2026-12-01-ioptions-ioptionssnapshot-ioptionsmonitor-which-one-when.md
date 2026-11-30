@@ -1,7 +1,8 @@
 ---
 layout: post
-title: "IOptions, IOptionsSnapshot, IOptionsMonitor: Which One and When?"
+title: "IOptions vs IOptionsSnapshot vs IOptionsMonitor in .NET"
 pubDatetime: 2026-12-01T07:00:00Z
+description: "IOptions<T> is a singleton, IOptionsSnapshot<T> is per request, IOptionsMonitor<T> tracks changes. Which to inject, captive dependencies and named options."
 comments: true
 published: true
 categories: ["post"]
@@ -10,6 +11,8 @@ author: Maarten Balliauw
 ---
 
 .NET has three ways to read options: `IOptions<T>`, `IOptionsSnapshot<T>`, and `IOptionsMonitor<T>`. Their APIs look deceptively similar. However, their lifetimes and caching behavior differ a lot. We had a support case recently where a customer was trying to build a system where configuration changes could be made (and picked up) at runtime, but the application kept using the old values.
+
+Short version: inject `IOptions<T>` for values that never change at runtime, `IOptionsSnapshot<T>` in request-scoped code to get fresh values per request, and `IOptionsMonitor<T>` in singletons and background services that need to see changes.
 
 So, what are your options? (pun!) Let's look at what each interface does, and why the one you pick depends on where it is injected.
 
@@ -106,7 +109,13 @@ builder.Host.UseDefaultServiceProvider(options =>
 });
 ```
 
-When enabled, scope validation turns the mismatch into a startup error instead of letting it surface in production. Enabling it outside `Development` catches the same mistake there.
+When enabled, scope validation turns the mismatch into a startup error instead of letting it surface in production:
+
+```
+Cannot consume scoped service 'Microsoft.Extensions.Options.IOptionsSnapshot`1[SmtpOptions]' from singleton 'MailQueueProcessor'.
+```
+
+If you see this error, switch the singleton to `IOptionsMonitor<T>`. Enabling scope validation outside `Development` catches the same mistake there.
 
 ## IOptionsMonitor<T>: singleton with change tracking
 
@@ -225,7 +234,7 @@ foreach (var tenant in tenants)
 SmtpOptions options = _snapshot.Get(currentTenant.Id);
 ```
 
-## Which one do you pick?
+## IOptions vs IOptionsSnapshot vs IOptionsMonitor: which one do you pick?
 
 The consuming service's lifetime usually settles the choice. In request-scoped code, `IOptionsSnapshot<T>` can pick up changes between requests. Longer-lived services use `IOptionsMonitor<T>` when values can change; otherwise, `IOptions<T>` keeps the value pinned for the process lifetime.
 
